@@ -2,7 +2,7 @@
 
 import * as vscode from "vscode";
 
-import path = require("path");
+import * as path from "path";
 import { TextDocument, CancellationToken } from "vscode";
 import {
   LanguageClient,
