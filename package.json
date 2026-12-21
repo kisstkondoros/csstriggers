@@ -133,15 +133,15 @@
     "watch": "node build.mjs --watch"
   },
   "devDependencies": {
-    "@types/node": "^18.11.17",
-    "@types/vscode": "^1.73.0",
-    "prettier": "^2.8.1",
-    "typescript": "^4.9.4",
-    "esbuild": "^0.16.9"
+    "@types/node": "^26.6.12",
+    "@types/vscode": "^1.150.0",
+    "prettier": "^3.10.3",
+    "tsdown": "^0.23.10",
+    "typescript": "7.1.2"
   },
   "dependencies": {
-    "vscode-languageclient": "8.0.2",
-    "vscode-languageserver": "8.0.2",
-    "vscode-languageserver-textdocument": "^1.0.8"
+    "vscode-languageclient": "12.0.0",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-textdocument": "^1.0.16"
   }
 }
