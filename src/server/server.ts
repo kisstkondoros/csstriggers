@@ -35,18 +35,18 @@ connection.onInitialize((): InitializeResult => {
 });
 
 connection.onRequest(CssTriggerSymbolRequestType, (request) => {
-  let document = documents.get(request.uri);
+  const document = documents.get(request.uri);
   return cssTriggersPromise.then((triggers) =>
     decorateCssProperties(document, request, triggers)
   );
 });
 
-function camelCaseToDash(myStr) {
+function camelCaseToDash(myStr: string) {
   return myStr.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
 function decorateCssProperties(
-  document: TextDocument,
+  document: TextDocument | undefined,
   request: SymbolRequest,
   cssTriggers: ICssTrigger
 ): SymbolResponse {
@@ -55,14 +55,14 @@ function decorateCssProperties(
   };
 
   if (!document) {
-    return;
+    return result;
   }
 
   const lines = document.getText().split(/\r\n|\r|\n/);
   for (const lineIndex of request.visibleLines) {
     const text = lines[lineIndex];
     var match;
-    var regex = /([\-a-z])+\s*:/gi;
+    var regex = /([-a-z])+\s*:/gi;
     while ((match = regex.exec(text))) {
       const capturingGroup = match[0].substr(0, match[0].length - 1).trim();
       const trigger =

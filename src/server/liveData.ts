@@ -1,8 +1,8 @@
 import * as https from "https";
-import { cssTriggers, ICssTrigger } from "./csstriggers";
+import { cssTriggers, ICssTrigger, ICssTriggerBrowserRenderData } from "./csstriggers";
 
 export function fetchCssTriggers(): Thenable<ICssTrigger> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     https
       .get(
         "https://raw.githubusercontent.com/GoogleChromeLabs/css-triggers/master/data/data.json",
@@ -32,7 +32,7 @@ export function fetchCssTriggers(): Thenable<ICssTrigger> {
   });
 }
 
-function resolveMissingValues(data) {
+function resolveMissingValues(data: Record<string, ICssTriggerBrowserRenderData>) {
   data["background"] = data["background-color"];
   data["block-size"] = data["height"];
   data["border"] = data["border-left-width"];

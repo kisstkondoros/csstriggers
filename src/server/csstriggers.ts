@@ -1,7 +1,7 @@
 export interface ICssTriggerRenderData {
-  layout: boolean;
-  paint: boolean;
-  composite: boolean;
+  layout: boolean | null;
+  paint: boolean | null;
+  composite: boolean | null;
 }
 
 export interface ICssTriggerRenderPhaseData {

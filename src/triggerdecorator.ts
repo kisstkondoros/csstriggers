@@ -43,10 +43,7 @@ class RenewableTextEditorDecorationType implements Disposable {
   }
 
   dispose() {
-    if (this.current) {
-      this.current.dispose();
-      this.current = null;
-    }
+    this.current.dispose();
   }
 }
 
@@ -68,7 +65,7 @@ function generateSVGFromSettings(
   variables: Record<string, string>
 ) {
   const config = workspace.getConfiguration("csstriggers");
-  return processSVGTemplate(config.get(settingsKey), variables);
+  return processSVGTemplate(config.get<string>(settingsKey) ?? "", variables);
 }
 
 export function activateColorDecorations(
@@ -86,14 +83,18 @@ export function activateColorDecorations(
 
   const loadTemplateVariables = () => {
     const config = workspace.getConfiguration("csstriggers");
-    templateVariables.inactivePhaseColor = config.get(
-      "decorationInactivePhaseColor"
-    );
-    templateVariables.compositeColor = config.get("decorationCompositeColor");
-    templateVariables.layoutColor = config.get("decorationLayoutColor");
-    templateVariables.paintColor = config.get("decorationPaintColor");
-    templateVariables.stroke = config.get("decorationStrokeColor");
-    templateVariables.strokeWidth = config.get("decorationStrokeWidth");
+    templateVariables.inactivePhaseColor =
+      config.get<string>("decorationInactivePhaseColor") ?? "";
+    templateVariables.compositeColor =
+      config.get<string>("decorationCompositeColor") ?? "";
+    templateVariables.layoutColor =
+      config.get<string>("decorationLayoutColor") ?? "";
+    templateVariables.paintColor =
+      config.get<string>("decorationPaintColor") ?? "";
+    templateVariables.stroke =
+      config.get<string>("decorationStrokeColor") ?? "";
+    templateVariables.strokeWidth =
+      config.get<string>("decorationStrokeWidth") ?? "";
   };
 
   loadTemplateVariables();
@@ -238,7 +239,7 @@ export function activateColorDecorations(
 
   let pendingScans: { [uri: string]: PendingScan } = {};
 
-  let throttleIds = {};
+  let throttleIds: Record<string, ReturnType<typeof setTimeout>> = {};
   let throttledScan = (document: TextDocument, timeout: number = 500) => {
     if (document && document.uri) {
       const lookupKey = document.uri.toString();
@@ -265,7 +266,7 @@ export function activateColorDecorations(
     const pendingScan = pendingScans[document.uri.toString()] || {
       token: new CancellationTokenSource(),
     };
-    pendingScan[document.uri.toString()] = pendingScan;
+    pendingScans[document.uri.toString()] = pendingScan;
     return pendingScan;
   }
 
@@ -299,7 +300,7 @@ export function activateColorDecorations(
       const scanResult = getPendingScan(document);
       scanResult.token.cancel();
       scanResult.token = new CancellationTokenSource();
-      decoratorProvider(document, visibleLines, scanResult.token.token).then(
+      void decoratorProvider(document, visibleLines, scanResult.token.token).then(
         (symbolResponse) => {
           type kind = "composite" | "paint" | "layout";
           var mapper: (symbol: Symbol) => DecorationOptions = (
@@ -309,7 +310,7 @@ export function activateColorDecorations(
 
             const getHoverData = (data: ICssTriggerRenderPhaseData) => {
               let hoverData: Array<HoverMetadata> = [];
-              let buckets = {
+              let buckets: Record<kind, string[]> = {
                 composite: [],
                 paint: [],
                 layout: [],
@@ -323,10 +324,7 @@ export function activateColorDecorations(
                   : "layout";
                 buckets[type].push(engine);
               }
-              for (const type in buckets) {
-                if (["composite", "layout", "paint"].indexOf(type) == -1)
-                  continue;
-
+              for (const type of ["composite", "layout", "paint"] as const) {
                 let uri: Uri;
                 let explanation: string;
                 let titleAndCaption: string = type;
@@ -525,7 +523,7 @@ export function activateColorDecorations(
               )
             );
           } else {
-            let allSymbols = [];
+            let allSymbols: DecorationOptions[] = [];
             allSymbols = allSymbols.concat(
               compositeTriggers(symbolResponse).map((s) => mapper(s))
             );

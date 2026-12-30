@@ -5,6 +5,8 @@ import * as vscode from "vscode";
 import * as path from "path";
 import { TextDocument, CancellationToken } from "vscode";
 import {
+  CloseAction,
+  ErrorAction,
   LanguageClient,
   LanguageClientOptions,
   ServerOptions,
@@ -31,12 +33,14 @@ export function activate(context: vscode.ExtensionContext) {
     documentSelector: ["*"],
     errorHandler: {
       error: (_, message) => {
-        output.appendLine(message.jsonrpc);
-        return { action: undefined };
+        if (message) {
+          output.appendLine(message.jsonrpc);
+        }
+        return { action: ErrorAction.Continue };
       },
 
       closed: () => {
-        return undefined;
+        return { action: CloseAction.DoNotRestart };
       },
     },
     synchronize: {
