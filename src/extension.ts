@@ -48,18 +48,13 @@ export function activate(context: vscode.ExtensionContext) {
     },
   };
 
-  let client = new LanguageClient(
-    "CssTrigger",
-    "CssTrigger parser",
-    serverOptions,
-    clientOptions
-  );
+  let client = new LanguageClient("CssTrigger", "CssTrigger parser", serverOptions, clientOptions);
   const started = client.start();
 
   let symbolUpdater = (
     document: TextDocument,
     visibleLines: number[],
-    token: CancellationToken
+    token: CancellationToken,
   ): Promise<SymbolResponse> => {
     return started
       .then(() => {
@@ -70,13 +65,11 @@ export function activate(context: vscode.ExtensionContext) {
             visibleLines: visibleLines,
             fileName: document.fileName,
           },
-          token
+          token,
         );
       })
       .catch(() => {
-        console.warn(
-          "Connection was not yet ready when requesting symbols for css trigger."
-        );
+        console.warn("Connection was not yet ready when requesting symbols for css trigger.");
         return {
           symbols: [],
         };

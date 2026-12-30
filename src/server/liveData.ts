@@ -20,12 +20,10 @@ export function fetchCssTriggers(): Thenable<ICssTrigger> {
             resolveMissingValues(cssTriggers.data);
             resolve(cssTriggers);
           });
-        }
+        },
       )
       .on("error", function (e) {
-        console.log(
-          "Got error while fetching css triggers data from github: " + e.message
-        );
+        console.log("Got error while fetching css triggers data from github: " + e.message);
         resolveMissingValues(cssTriggers.data);
         resolve(cssTriggers);
       });

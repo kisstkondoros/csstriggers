@@ -13,10 +13,7 @@ import {
 } from "vscode";
 import { LanguageClient } from "vscode-languageclient/node";
 import { Symbol, SymbolResponse } from "./common/protocol";
-import {
-  ICssTriggerRenderData,
-  ICssTriggerRenderPhaseData,
-} from "./server/csstriggers";
+import { ICssTriggerRenderData, ICssTriggerRenderPhaseData } from "./server/csstriggers";
 
 interface PendingScan {
   token: CancellationTokenSource;
@@ -32,7 +29,7 @@ class RenewableTextEditorDecorationType implements Disposable {
   current: TextEditorDecorationType;
   constructor(
     private create: () => TextEditorDecorationType,
-    private teardown: (type: TextEditorDecorationType) => void
+    private teardown: (type: TextEditorDecorationType) => void,
   ) {
     this.current = create();
   }
@@ -49,21 +46,16 @@ class RenewableTextEditorDecorationType implements Disposable {
 
 function processSVGTemplate(
   templateString: string,
-  templateVariables: Record<string, string>
+  templateVariables: Record<string, string>,
 ): Uri {
   const decoration = templateString.replace(
     /\{\{(.+?)\}\}/g,
-    (match, varName) => templateVariables[varName]
+    (match, varName) => templateVariables[varName],
   );
-  return Uri.parse(
-    `data:image/svg+xml;base64,` + Buffer.from(decoration).toString("base64")
-  );
+  return Uri.parse(`data:image/svg+xml;base64,` + Buffer.from(decoration).toString("base64"));
 }
 
-function generateSVGFromSettings(
-  settingsKey: string,
-  variables: Record<string, string>
-) {
+function generateSVGFromSettings(settingsKey: string, variables: Record<string, string>) {
   const config = workspace.getConfiguration("csstriggers");
   return processSVGTemplate(config.get<string>(settingsKey) ?? "", variables);
 }
@@ -72,10 +64,10 @@ export function activateColorDecorations(
   decoratorProvider: (
     document: TextDocument,
     visibleLines: number[],
-    token: CancellationToken
+    token: CancellationToken,
   ) => Promise<SymbolResponse>,
   context: ExtensionContext,
-  client: LanguageClient
+  client: LanguageClient,
 ) {
   const validEngines = ["blink", "gecko", "webkit", "edgehtml"];
 
@@ -83,18 +75,12 @@ export function activateColorDecorations(
 
   const loadTemplateVariables = () => {
     const config = workspace.getConfiguration("csstriggers");
-    templateVariables.inactivePhaseColor =
-      config.get<string>("decorationInactivePhaseColor") ?? "";
-    templateVariables.compositeColor =
-      config.get<string>("decorationCompositeColor") ?? "";
-    templateVariables.layoutColor =
-      config.get<string>("decorationLayoutColor") ?? "";
-    templateVariables.paintColor =
-      config.get<string>("decorationPaintColor") ?? "";
-    templateVariables.stroke =
-      config.get<string>("decorationStrokeColor") ?? "";
-    templateVariables.strokeWidth =
-      config.get<string>("decorationStrokeWidth") ?? "";
+    templateVariables.inactivePhaseColor = config.get<string>("decorationInactivePhaseColor") ?? "";
+    templateVariables.compositeColor = config.get<string>("decorationCompositeColor") ?? "";
+    templateVariables.layoutColor = config.get<string>("decorationLayoutColor") ?? "";
+    templateVariables.paintColor = config.get<string>("decorationPaintColor") ?? "";
+    templateVariables.stroke = config.get<string>("decorationStrokeColor") ?? "";
+    templateVariables.strokeWidth = config.get<string>("decorationStrokeWidth") ?? "";
   };
 
   loadTemplateVariables();
@@ -105,25 +91,19 @@ export function activateColorDecorations(
     () => {
       return window.createTextEditorDecorationType({
         gutterIconSize: "0.7em",
-        gutterIconPath: generateSVGFromSettings(
-          "compositeImageSmall",
-          templateVariables
-        ),
+        gutterIconPath: generateSVGFromSettings("compositeImageSmall", templateVariables),
       });
     },
-    (type) => clearDecorationFromEditors(type)
+    (type) => clearDecorationFromEditors(type),
   );
   const compositeAndPaint = new RenewableTextEditorDecorationType(
     () => {
       return window.createTextEditorDecorationType({
         gutterIconSize: "0.7em",
-        gutterIconPath: generateSVGFromSettings(
-          "compositeAndPaintImageSmall",
-          templateVariables
-        ),
+        gutterIconPath: generateSVGFromSettings("compositeAndPaintImageSmall", templateVariables),
       });
     },
-    (type) => clearDecorationFromEditors(type)
+    (type) => clearDecorationFromEditors(type),
   );
   const compositePaintAndLayout = new RenewableTextEditorDecorationType(
     () => {
@@ -131,11 +111,11 @@ export function activateColorDecorations(
         gutterIconSize: "0.7em",
         gutterIconPath: generateSVGFromSettings(
           "compositePaintAndLayoutImageSmall",
-          templateVariables
+          templateVariables,
         ),
       });
     },
-    (type) => clearDecorationFromEditors(type)
+    (type) => clearDecorationFromEditors(type),
   );
 
   context.subscriptions.push(composite);
@@ -147,14 +127,11 @@ export function activateColorDecorations(
       return window.createTextEditorDecorationType({
         before: {
           width: "0.7em",
-          contentIconPath: generateSVGFromSettings(
-            "compositeImageSmall",
-            templateVariables
-          ),
+          contentIconPath: generateSVGFromSettings("compositeImageSmall", templateVariables),
         },
       });
     },
-    (type) => clearDecorationFromEditors(type)
+    (type) => clearDecorationFromEditors(type),
   );
   const compositeAndPaintInline = new RenewableTextEditorDecorationType(
     () => {
@@ -163,12 +140,12 @@ export function activateColorDecorations(
           width: "0.7em",
           contentIconPath: generateSVGFromSettings(
             "compositeAndPaintImageSmall",
-            templateVariables
+            templateVariables,
           ),
         },
       });
     },
-    (type) => clearDecorationFromEditors(type)
+    (type) => clearDecorationFromEditors(type),
   );
   const compositePaintAndLayoutInline = new RenewableTextEditorDecorationType(
     () => {
@@ -177,12 +154,12 @@ export function activateColorDecorations(
           width: "0.7em",
           contentIconPath: generateSVGFromSettings(
             "compositePaintAndLayoutImageSmall",
-            templateVariables
+            templateVariables,
           ),
         },
       });
     },
-    (type) => clearDecorationFromEditors(type)
+    (type) => clearDecorationFromEditors(type),
   );
 
   context.subscriptions.push(compositeInline);
@@ -199,7 +176,7 @@ export function activateColorDecorations(
       compositeAndPaintInline.renew();
       compositePaintAndLayoutInline.renew();
       refreshAllVisibleEditors();
-    })
+    }),
   );
 
   context.subscriptions.push(
@@ -207,19 +184,19 @@ export function activateColorDecorations(
       if (e) {
         throttledScan(e.document);
       }
-    })
+    }),
   );
   context.subscriptions.push(
     window.onDidChangeActiveTextEditor((e) => {
       if (e) {
         throttledScan(e.document);
       }
-    })
+    }),
   );
   context.subscriptions.push(
     workspace.onDidChangeWorkspaceFolders(() => {
       refreshAllVisibleEditors();
-    })
+    }),
   );
   context.subscriptions.push(
     window.onDidChangeTextEditorVisibleRanges((event) => {
@@ -227,14 +204,14 @@ export function activateColorDecorations(
         const document = event.textEditor.document;
         throttledScan(document, 50);
       }
-    })
+    }),
   );
   context.subscriptions.push(
     workspace.onDidOpenTextDocument((e) => {
       if (e) {
         throttledScan(e);
       }
-    })
+    }),
   );
 
   let pendingScans: { [uri: string]: PendingScan } = {};
@@ -289,13 +266,10 @@ export function activateColorDecorations(
       }
 
       let isDecorationEnabled =
-        workspace
-          .getConfiguration("csstriggers")
-          .get<boolean>("showDecoration", true) == true;
+        workspace.getConfiguration("csstriggers").get<boolean>("showDecoration", true) == true;
       let isDecorationInline =
-        workspace
-          .getConfiguration("csstriggers")
-          .get<boolean>("showDecorationInline", false) == true;
+        workspace.getConfiguration("csstriggers").get<boolean>("showDecorationInline", false) ==
+        true;
 
       const scanResult = getPendingScan(document);
       scanResult.token.cancel();
@@ -303,9 +277,7 @@ export function activateColorDecorations(
       void decoratorProvider(document, visibleLines, scanResult.token.token).then(
         (symbolResponse) => {
           type kind = "composite" | "paint" | "layout";
-          var mapper: (symbol: Symbol) => DecorationOptions = (
-            symbol: Symbol
-          ) => {
+          var mapper: (symbol: Symbol) => DecorationOptions = (symbol: Symbol) => {
             var range = client.protocol2CodeConverter.asRange(symbol.range);
 
             const getHoverData = (data: ICssTriggerRenderPhaseData) => {
@@ -320,8 +292,8 @@ export function activateColorDecorations(
                 const type: kind = isComposite(phaseData)
                   ? "composite"
                   : isCompositeAndPaint(phaseData)
-                  ? "paint"
-                  : "layout";
+                    ? "paint"
+                    : "layout";
                 buckets[type].push(engine);
               }
               for (const type of ["composite", "layout", "paint"] as const) {
@@ -331,26 +303,19 @@ export function activateColorDecorations(
 
                 switch (type) {
                   case "composite": {
-                    uri = generateSVGFromSettings(
-                      "compositeImage",
-                      templateVariables
-                    );
+                    uri = generateSVGFromSettings("compositeImage", templateVariables);
                     explanation = "Will result only in `compositing`.";
                     break;
                   }
                   case "paint": {
-                    uri = generateSVGFromSettings(
-                      "compositeAndPaintImage",
-                      templateVariables
-                    );
-                    explanation =
-                      "The affected element will be `painted` and `composited`.";
+                    uri = generateSVGFromSettings("compositeAndPaintImage", templateVariables);
+                    explanation = "The affected element will be `painted` and `composited`.";
                     break;
                   }
                   case "layout": {
                     uri = generateSVGFromSettings(
                       "compositePaintAndLayoutImage",
-                      templateVariables
+                      templateVariables,
                     );
                     explanation =
                       "Any affected areas will need to be `layouted`, and the" +
@@ -389,10 +354,8 @@ export function activateColorDecorations(
                   `| ${p.explanation} | ${emptyLine}`; //;
               } else {
                 hoverMessage = `![${p.titleAndCaption}](${p.uri.toString(
-                  true
-                )} '${p.titleAndCaption}') ${p.engines.join(
-                  ", "
-                )} ${emptyLine}`;
+                  true,
+                )} '${p.titleAndCaption}') ${p.engines.join(", ")} ${emptyLine}`;
               }
               return hoverMessage;
             };
@@ -426,9 +389,7 @@ export function activateColorDecorations(
                     const explanation = showLegend
                       ? `${forcedEol}${p.explanation.replace(/\r\n/g, "")}`
                       : "";
-                    const hoverMessage = `![${
-                      p.titleAndCaption
-                    }](${p.uri.toString(true)} '${
+                    const hoverMessage = `![${p.titleAndCaption}](${p.uri.toString(true)} '${
                       p.titleAndCaption
                     }')${explanation}${emptyLine}`;
                     return hoverMessage;
@@ -464,9 +425,7 @@ export function activateColorDecorations(
           const compositeAndPaintTriggers = (response: SymbolResponse) =>
             response.symbols.filter((p) => isCompositeAndPaint(browserData(p)));
           const compositePaintAndLayoutTriggers = (response: SymbolResponse) =>
-            response.symbols.filter((p) =>
-              isCompositePaintAndLayout(browserData(p))
-            );
+            response.symbols.filter((p) => isCompositePaintAndLayout(browserData(p)));
 
           if (isDecorationEnabled) {
             setDecorationsForEditors(editors, hoveronly, []);
@@ -476,88 +435,56 @@ export function activateColorDecorations(
             if (isDecorationInline) {
               compositeDecoration = compositeInline.current;
               compositeAndPaintDecoration = compositeAndPaintInline.current;
-              compositePaintAndLayoutDecoration =
-                compositePaintAndLayoutInline.current;
+              compositePaintAndLayoutDecoration = compositePaintAndLayoutInline.current;
 
               setDecorationsForEditors(editors, composite.current, []);
               setDecorationsForEditors(editors, compositeAndPaint.current, []);
-              setDecorationsForEditors(
-                editors,
-                compositePaintAndLayout.current,
-                []
-              );
+              setDecorationsForEditors(editors, compositePaintAndLayout.current, []);
             } else {
               compositeDecoration = composite.current;
               compositeAndPaintDecoration = compositeAndPaint.current;
-              compositePaintAndLayoutDecoration =
-                compositePaintAndLayout.current;
+              compositePaintAndLayoutDecoration = compositePaintAndLayout.current;
 
               setDecorationsForEditors(editors, compositeInline.current, []);
-              setDecorationsForEditors(
-                editors,
-                compositeAndPaintInline.current,
-                []
-              );
-              setDecorationsForEditors(
-                editors,
-                compositePaintAndLayoutInline.current,
-                []
-              );
+              setDecorationsForEditors(editors, compositeAndPaintInline.current, []);
+              setDecorationsForEditors(editors, compositePaintAndLayoutInline.current, []);
             }
 
             setDecorationsForEditors(
               editors,
               compositeDecoration,
-              compositeTriggers(symbolResponse).map((s) => mapper(s))
+              compositeTriggers(symbolResponse).map((s) => mapper(s)),
             );
             setDecorationsForEditors(
               editors,
               compositeAndPaintDecoration,
-              compositeAndPaintTriggers(symbolResponse).map((s) => mapper(s))
+              compositeAndPaintTriggers(symbolResponse).map((s) => mapper(s)),
             );
             setDecorationsForEditors(
               editors,
               compositePaintAndLayoutDecoration,
-              compositePaintAndLayoutTriggers(symbolResponse).map((s) =>
-                mapper(s)
-              )
+              compositePaintAndLayoutTriggers(symbolResponse).map((s) => mapper(s)),
             );
           } else {
             let allSymbols: DecorationOptions[] = [];
+            allSymbols = allSymbols.concat(compositeTriggers(symbolResponse).map((s) => mapper(s)));
             allSymbols = allSymbols.concat(
-              compositeTriggers(symbolResponse).map((s) => mapper(s))
+              compositeAndPaintTriggers(symbolResponse).map((s) => mapper(s)),
             );
             allSymbols = allSymbols.concat(
-              compositeAndPaintTriggers(symbolResponse).map((s) => mapper(s))
-            );
-            allSymbols = allSymbols.concat(
-              compositePaintAndLayoutTriggers(symbolResponse).map((s) =>
-                mapper(s)
-              )
+              compositePaintAndLayoutTriggers(symbolResponse).map((s) => mapper(s)),
             );
             setDecorationsForEditors(editors, hoveronly, allSymbols);
 
             setDecorationsForEditors(editors, composite.current, []);
             setDecorationsForEditors(editors, compositeAndPaint.current, []);
-            setDecorationsForEditors(
-              editors,
-              compositePaintAndLayout.current,
-              []
-            );
+            setDecorationsForEditors(editors, compositePaintAndLayout.current, []);
 
             setDecorationsForEditors(editors, compositeInline.current, []);
-            setDecorationsForEditors(
-              editors,
-              compositeAndPaintInline.current,
-              []
-            );
-            setDecorationsForEditors(
-              editors,
-              compositePaintAndLayoutInline.current,
-              []
-            );
+            setDecorationsForEditors(editors, compositeAndPaintInline.current, []);
+            setDecorationsForEditors(editors, compositePaintAndLayoutInline.current, []);
           }
-        }
+        },
       );
     } else {
       setDecorationsForEditors(editors, composite.current, []);
@@ -566,11 +493,7 @@ export function activateColorDecorations(
 
       setDecorationsForEditors(editors, compositeInline.current, []);
       setDecorationsForEditors(editors, compositeAndPaintInline.current, []);
-      setDecorationsForEditors(
-        editors,
-        compositePaintAndLayoutInline.current,
-        []
-      );
+      setDecorationsForEditors(editors, compositePaintAndLayoutInline.current, []);
     }
   }
 
@@ -580,13 +503,11 @@ export function activateColorDecorations(
 function setDecorationsForEditors(
   editors: readonly TextEditor[],
   type: TextEditorDecorationType,
-  options: DecorationOptions[]
+  options: DecorationOptions[],
 ) {
   editors.forEach((editor) => editor.setDecorations(type, options));
 }
 
 function findEditorsForDocument(document: TextDocument) {
-  return window.visibleTextEditors.filter(
-    (p) => p.document.uri === document.uri
-  );
+  return window.visibleTextEditors.filter((p) => p.document.uri === document.uri);
 }

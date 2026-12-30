@@ -14,8 +14,5 @@ export interface SymbolResponse {
   symbols: Symbol[];
 }
 
-export const CssTriggerSymbolRequestType: RequestType<
-  SymbolRequest,
-  SymbolResponse,
-  any
-> = new RequestType("csstrigger/cssTriggerSymbols");
+export const CssTriggerSymbolRequestType: RequestType<SymbolRequest, SymbolResponse, any> =
+  new RequestType("csstrigger/cssTriggerSymbols");

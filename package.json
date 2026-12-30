@@ -1,32 +1,48 @@
 {
   "name": "csstriggers",
   "displayName": "css-triggers",
-  "description": "Adds cost indicator to css properties in the form of inline decorations",
   "version": "0.15.0",
-  "publisher": "kisstkondoros",
-  "author": "Tamas Kiss",
-  "icon": "logo.png",
+  "description": "Adds cost indicator to css properties in the form of inline decorations",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "css",
+    "less",
+    "scss",
+    "stylable",
+    "stylus"
+  ],
   "license": "Apache-2.0",
+  "author": "Tamas Kiss",
   "repository": {
     "type": "git",
     "url": "https://github.com/kisstkondoros/csstriggers.git"
   },
-  "engines": {
-    "vscode": "^1.73.0"
+  "publisher": "kisstkondoros",
+  "main": "./dist/extension",
+  "scripts": {
+    "vscode:prepublish": "pnpm run check && pnpm run build",
+    "check": "oxlint --type-aware --type-check",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "build": "tsdown",
+    "watch": "tsdown --watch"
   },
-  "keywords": [
-    "css",
-    "scss",
-    "less",
-    "stylable",
-    "stylus"
-  ],
-  "categories": [
-    "Other"
-  ],
-  "activationEvents": [
-    "*"
-  ],
+  "dependencies": {
+    "vscode-languageclient": "12.0.0",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-textdocument": "^1.0.16"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "^1.150.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "tsdown": "^0.23.10",
+    "typescript": "7.1.2"
+  },
   "contributes": {
     "configuration": {
       "title": "CSSTriggers",
@@ -125,27 +141,11 @@
       }
     }
   },
-  "main": "./dist/extension",
-  "scripts": {
-    "vscode:prepublish": "pnpm run check && pnpm run build",
-    "check": "oxlint --type-aware --type-check",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
-    "build": "tsdown",
-    "watch": "tsdown --watch"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/vscode": "^1.150.0",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
-    "oxlint-tsgolint": "^7.1.2000",
-    "tsdown": "^0.23.10",
-    "typescript": "7.1.2"
-  },
-  "dependencies": {
-    "vscode-languageclient": "12.0.0",
-    "vscode-languageserver": "11.0.2",
-    "vscode-languageserver-textdocument": "^1.0.16"
+  "activationEvents": [
+    "*"
+  ],
+  "icon": "logo.png",
+  "engines": {
+    "vscode": "^1.73.0"
   }
 }

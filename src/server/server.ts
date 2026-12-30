@@ -7,11 +7,7 @@ import {
   ProposedFeatures,
 } from "vscode-languageserver/node";
 import { fetchCssTriggers } from "./liveData";
-import {
-  SymbolResponse,
-  CssTriggerSymbolRequestType,
-  SymbolRequest,
-} from "../common/protocol";
+import { SymbolResponse, CssTriggerSymbolRequestType, SymbolRequest } from "../common/protocol";
 import { ICssTrigger } from "./csstriggers";
 
 import { TextDocument } from "vscode-languageserver-textdocument";
@@ -36,9 +32,7 @@ connection.onInitialize((): InitializeResult => {
 
 connection.onRequest(CssTriggerSymbolRequestType, (request) => {
   const document = documents.get(request.uri);
-  return cssTriggersPromise.then((triggers) =>
-    decorateCssProperties(document, request, triggers)
-  );
+  return cssTriggersPromise.then((triggers) => decorateCssProperties(document, request, triggers));
 });
 
 function camelCaseToDash(myStr: string) {
@@ -48,7 +42,7 @@ function camelCaseToDash(myStr: string) {
 function decorateCssProperties(
   document: TextDocument | undefined,
   request: SymbolRequest,
-  cssTriggers: ICssTrigger
+  cssTriggers: ICssTrigger,
 ): SymbolResponse {
   var result: SymbolResponse = {
     symbols: [],
@@ -66,19 +60,12 @@ function decorateCssProperties(
     while ((match = regex.exec(text))) {
       const capturingGroup = match[0].substr(0, match[0].length - 1).trim();
       const trigger =
-        cssTriggers.data[capturingGroup] ||
-        cssTriggers.data[camelCaseToDash(capturingGroup)];
+        cssTriggers.data[capturingGroup] || cssTriggers.data[camelCaseToDash(capturingGroup)];
       if (trigger) {
         var index = match.index;
         var start = Position.create(lineIndex, index);
-        var previousNonWhiteSpaceChar = text
-          .substr(0, match.index)
-          .trim()
-          .substr(-1);
-        if (
-          previousNonWhiteSpaceChar == "$" ||
-          previousNonWhiteSpaceChar == "("
-        ) {
+        var previousNonWhiteSpaceChar = text.substr(0, match.index).trim().substr(-1);
+        if (previousNonWhiteSpaceChar == "$" || previousNonWhiteSpaceChar == "(") {
           continue;
         }
         var end = Position.create(lineIndex, index + capturingGroup.length);
