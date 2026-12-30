@@ -128,14 +128,18 @@
   "main": "./dist/extension",
   "scripts": {
     "vscode:prepublish": "pnpm run check && pnpm run build",
-    "check": "tsc --project tsconfig.json --noEmit",
+    "check": "oxlint --type-aware --type-check",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "build": "tsdown",
     "watch": "tsdown --watch"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/vscode": "^1.150.0",
-    "prettier": "^3.10.3",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "tsdown": "^0.23.10",
     "typescript": "7.1.2"
   },
