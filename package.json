@@ -20,7 +20,7 @@
     "url": "https://github.com/kisstkondoros/csstriggers.git"
   },
   "publisher": "kisstkondoros",
-  "main": "./dist/extension",
+  "main": "./dist/extension.js",
   "scripts": {
     "vscode:prepublish": "pnpm run check && pnpm run build",
     "check": "oxlint --type-aware --type-check",
