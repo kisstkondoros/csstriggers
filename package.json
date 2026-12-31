@@ -1,7 +1,7 @@
 {
   "name": "csstriggers",
   "displayName": "css-triggers",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Adds cost indicator to css properties in the form of inline decorations",
   "categories": [
     "Other"
