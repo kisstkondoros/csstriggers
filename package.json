@@ -27,7 +27,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "build": "tsdown",
-    "watch": "tsdown --watch"
+    "watch": "tsdown --watch",
+    "vsce:publish": "vsce publish --no-dependencies"
   },
   "dependencies": {
     "vscode-languageclient": "12.0.0",
